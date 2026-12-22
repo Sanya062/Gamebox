@@ -1,0 +1,19 @@
+{
+  "name": "fortune-wheel",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "命运转盘：可配置权重、不重复轮次、可继续扩展的网页端随机抽取小游戏（增量原型 v1.0）",
+  "scripts": {
+    "start": "node scripts/serve.mjs",
+    "dev": "node scripts/serve.mjs",
+    "test": "node --test --experimental-test-isolation=none",
+    "test:isolated": "node --test",
+    "test:watch": "node --test --experimental-test-isolation=none --watch",
+    "test:browser": "node scripts/browser-smoke.mjs",
+    "test:all": "npm test && npm run test:browser"
+  },
+  "engines": {
+    "node": ">=22.18"
+  }
+}

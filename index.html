@@ -1,0 +1,470 @@
+<!doctype html>
+<html lang="zh-CN" data-theme="light">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>命运转盘 · 随机抽取小游戏</title>
+    <meta
+      name="description"
+      content="命运转盘：可调权重、不重复轮次、可撤销的随机抽取网页小游戏。把选择交给一点运气。"
+    />
+    <meta name="theme-color" content="#f4eddf" />
+    <link rel="icon" href="assets/favicon.svg" type="image/svg+xml" />
+    <link rel="stylesheet" href="src/styles.css" />
+  </head>
+  <body>
+    <a class="skip-link" href="#workspace">跳到抽取区</a>
+
+    <!-- 图标精灵：全部为内联 SVG，页面离线也能正常显示 -->
+    <svg class="icon-sprite" aria-hidden="true" focusable="false">
+      <symbol id="icon-spark" viewBox="0 0 24 24">
+        <path d="M12 1.8c.72 5.45 4.75 9.48 10.2 10.2-5.45.72-9.48 4.75-10.2 10.2C11.28 16.75 7.25 12.72 1.8 12 7.25 11.28 11.28 7.25 12 1.8Z" />
+      </symbol>
+      <symbol id="icon-sound-on" viewBox="0 0 24 24">
+        <path d="M4 9.2v5.6h3.2l4.3 3.7V5.5L7.2 9.2H4Z" />
+        <path d="M15 8.5a5 5 0 0 1 0 7" />
+        <path d="M17.7 5.8a8.8 8.8 0 0 1 0 12.4" />
+      </symbol>
+      <symbol id="icon-sound-off" viewBox="0 0 24 24">
+        <path d="M4 9.2v5.6h3.2l4.3 3.7V5.5L7.2 9.2H4Z" />
+        <path d="m15.5 9.5 5 5" />
+        <path d="m20.5 9.5-5 5" />
+      </symbol>
+      <symbol id="icon-sun" viewBox="0 0 24 24">
+        <circle cx="12" cy="12" r="4" />
+        <path d="M12 2v2.2M12 19.8V22M4.9 4.9l1.6 1.6M17.5 17.5l1.6 1.6M2 12h2.2M19.8 12H22M4.9 19.1l1.6-1.6M17.5 6.5l1.6-1.6" />
+      </symbol>
+      <symbol id="icon-moon" viewBox="0 0 24 24">
+        <path d="M20.4 15.2A8.8 8.8 0 0 1 8.8 3.6 8.8 8.8 0 1 0 20.4 15.2Z" />
+      </symbol>
+      <symbol id="icon-plus" viewBox="0 0 24 24">
+        <path d="M12 5v14M5 12h14" />
+      </symbol>
+      <symbol id="icon-x" viewBox="0 0 24 24">
+        <path d="m6 6 12 12M18 6 6 18" />
+      </symbol>
+      <symbol id="icon-check" viewBox="0 0 24 24">
+        <path d="m5 12.5 4.5 4.5L19 7" />
+      </symbol>
+      <symbol id="icon-pencil" viewBox="0 0 24 24">
+        <path d="m4 20 4.2-.9L19.5 7.8a2.1 2.1 0 0 0-3-3L5.2 16.1 4 20Z" />
+        <path d="m14.8 6.5 3 3" />
+      </symbol>
+      <symbol id="icon-trash" viewBox="0 0 24 24">
+        <path d="M4.5 7h15M9.5 7V4.8h5V7M7 7l.8 12h8.4L17 7M10 10.5v5.5M14 10.5v5.5" />
+      </symbol>
+      <symbol id="icon-undo" viewBox="0 0 24 24">
+        <path d="M4 9.5h9.2a5.3 5.3 0 0 1 0 10.6H8.6" />
+        <path d="M7.6 5 3.4 9.5 7.6 14" />
+      </symbol>
+      <symbol id="icon-spin" viewBox="0 0 24 24">
+        <path d="M20 12a8 8 0 1 1-2.4-5.7" />
+        <path d="M20 4.2v4.2h-4.2" />
+      </symbol>
+      <symbol id="icon-list" viewBox="0 0 24 24">
+        <path d="M8 6.5h12M8 12h12M8 17.5h12" />
+        <path d="M4 6.5h.01M4 12h.01M4 17.5h.01" />
+      </symbol>
+    </svg>
+
+    <div class="page-shell">
+      <header class="site-header">
+        <div class="brand">
+          <span class="brand-mark" aria-hidden="true"></span>
+          <span class="brand-text">
+            <strong>命运转盘</strong>
+            <small>FORTUNE WHEEL</small>
+          </span>
+        </div>
+
+        <nav class="header-actions" aria-label="外观与帮助">
+          <span class="version-badge" title="增量原型 v1.0：可运行、可测试、可继续扩展">
+            增量原型 <b>v1.0</b>
+          </span>
+          <button
+            type="button"
+            class="icon-button sound-toggle"
+            id="sound-toggle"
+            data-sound="on"
+            aria-label="关闭音效"
+            title="关闭音效"
+          >
+            <svg class="icon icon-on" aria-hidden="true"><use href="#icon-sound-on"></use></svg>
+            <svg class="icon icon-off" aria-hidden="true"><use href="#icon-sound-off"></use></svg>
+          </button>
+          <button
+            type="button"
+            class="icon-button theme-toggle"
+            id="theme-toggle"
+            data-theme="light"
+            aria-label="切换到深色主题"
+            title="切换到深色主题"
+          >
+            <svg class="icon icon-sun" aria-hidden="true"><use href="#icon-sun"></use></svg>
+            <svg class="icon icon-moon" aria-hidden="true"><use href="#icon-moon"></use></svg>
+          </button>
+          <button type="button" class="pill-button" id="help-open" title="查看玩法与快捷键">
+            <span class="pill-question" aria-hidden="true">?</span>
+            玩法
+          </button>
+        </nav>
+      </header>
+
+      <main id="main">
+        <section class="hero" aria-labelledby="hero-title">
+          <div class="hero-copy">
+            <p class="eyebrow"><span class="eyebrow-dot" aria-hidden="true"></span>RANDOM PICKER · 选择困难终结者</p>
+            <h1 id="hero-title">纠结的时候，<span class="highlight">交给转盘</span>就好。</h1>
+          </div>
+          <p class="hero-desc">
+            写下候选、调好权重、设定轮次，然后闭眼一转。<br />
+            结果和候选只留在<strong>当前浏览器</strong>，随时回来接着玩。
+          </p>
+        </section>
+
+        <div class="workspace" id="workspace">
+          <section class="card stage-card" id="stage-card" aria-labelledby="stage-title">
+            <header class="card-head">
+              <div class="card-title-group">
+                <span class="step-badge" aria-hidden="true">01</span>
+                <div>
+                  <h2 id="stage-title">转一下</h2>
+                  <p class="card-sub">让运气来做决定</p>
+                </div>
+              </div>
+              <span class="status-pill" id="round-status" data-state="idle">本轮剩余 8 / 8</span>
+            </header>
+
+            <div class="wheel-stage">
+              <div class="wheel-wrap" id="wheel-wrap">
+                <canvas id="wheel-canvas" role="img" aria-label="候选转盘"></canvas>
+                <div class="wheel-pointer" aria-hidden="true">
+                  <svg viewBox="0 0 48 64" focusable="false">
+                    <path
+                      d="M24 61 5 19C2 12 6 7 13 7h22c7 0 11 5 8 12L24 61Z"
+                      fill="#FF6846"
+                      stroke="#25212C"
+                      stroke-width="3"
+                      stroke-linejoin="round"
+                    />
+                    <circle cx="24" cy="19" r="5" fill="#FFD166" stroke="#25212C" stroke-width="2.5" />
+                  </svg>
+                </div>
+                <button type="button" class="wheel-hub" id="hub-button" aria-label="开始抽取">
+                  <span class="hub-main" id="hub-label">抽</span>
+                  <span class="hub-sub" id="hub-hint">GO</span>
+                </button>
+              </div>
+            </div>
+
+            <div class="draw-controls">
+              <div class="count-control" role="group" aria-label="一次抽取数量">
+                <button type="button" class="count-button" id="count-down" aria-label="减少抽取数量">−</button>
+                <div class="count-display">
+                  <span>一次抽</span>
+                  <strong id="count-value">1</strong>
+                  <span>个</span>
+                </div>
+                <button type="button" class="count-button" id="count-up" aria-label="增加抽取数量">+</button>
+              </div>
+
+              <button type="button" class="button button-primary spin-button" id="spin-button">
+                <svg class="icon icon-spin" aria-hidden="true"><use href="#icon-spin"></use></svg>
+                <span id="spin-label">开始抽取</span>
+                <kbd>空格</kbd>
+              </button>
+            </div>
+
+            <div class="stage-meta">
+              <p class="round-hint" id="round-hint">加载中…</p>
+              <div class="stage-links">
+                <button type="button" class="text-button" id="reset-round" hidden>重开本轮</button>
+                <button type="button" class="text-button" id="undo-button" disabled>
+                  <svg class="icon icon-xs" aria-hidden="true"><use href="#icon-undo"></use></svg>
+                  撤销上一抽
+                </button>
+              </div>
+            </div>
+
+            <section class="result-box" aria-labelledby="result-kicker">
+              <header class="result-head">
+                <span class="result-kicker" id="result-kicker">本次结果</span>
+                <time class="result-time" id="result-time"></time>
+              </header>
+              <div class="result-body" id="result-body" aria-live="polite" aria-atomic="true"></div>
+            </section>
+          </section>
+
+          <section class="card pool-card" id="pool-panel" aria-labelledby="pool-title">
+            <header class="card-head">
+              <div class="card-title-group">
+                <span class="step-badge" aria-hidden="true">02</span>
+                <div>
+                  <h2 id="pool-title">候选池</h2>
+                  <p class="card-sub">开关、改名、权重都在这里</p>
+                </div>
+              </div>
+              <div class="pool-head-actions">
+                <span class="pool-count" id="pool-count">8 / 8 启用</span>
+                <button type="button" class="mini-button" id="open-bulk">
+                  <svg class="icon icon-xs" aria-hidden="true"><use href="#icon-list"></use></svg>
+                  批量导入
+                </button>
+              </div>
+            </header>
+
+            <div class="pool-toolbar">
+              <label class="rule-toggle" for="no-repeat-toggle" title="默认开启：抽中的候选会在本轮暂时移出">
+                <input type="checkbox" id="no-repeat-toggle" />
+                <span class="toggle-track" aria-hidden="true"><span></span></span>
+                <span class="rule-copy">
+                  <strong>本轮不重复</strong>
+                  <small>抽中的候选暂时移出，抽完自动重开一轮</small>
+                </span>
+              </label>
+            </div>
+
+            <ul class="pool-list" id="pool-list"></ul>
+
+            <form class="add-form" id="add-form" autocomplete="off">
+              <label class="sr-only" for="add-label">候选名称</label>
+              <input
+                type="text"
+                class="add-name"
+                id="add-label"
+                name="label"
+                maxlength="24"
+                placeholder="添加一个候选…"
+                enterkeyhint="done"
+              />
+              <label class="weight-add" title="权重越大，抽中的机会越大">
+                <span>权重</span>
+                <input
+                  type="number"
+                  id="add-weight"
+                  name="weight"
+                  min="1"
+                  max="99"
+                  step="1"
+                  value="1"
+                  inputmode="numeric"
+                  aria-label="新候选的权重"
+                />
+              </label>
+              <button type="submit" class="button button-dark add-button">
+                <svg class="icon" aria-hidden="true"><use href="#icon-plus"></use></svg>
+                添加
+              </button>
+            </form>
+
+            <footer class="pool-foot">
+              <div class="pool-foot-actions">
+                <button type="button" class="text-button" id="enable-all">全部启用</button>
+                <span class="foot-sep" aria-hidden="true">·</span>
+                <button type="button" class="text-button" id="disable-all">全部停用</button>
+              </div>
+              <button type="button" class="text-button" id="reset-pool">恢复示例</button>
+            </footer>
+          </section>
+        </div>
+
+        <section class="card history-card" aria-labelledby="history-title">
+          <header class="card-head">
+            <div class="card-title-group">
+              <span class="step-badge step-badge-neutral" aria-hidden="true">03</span>
+              <div>
+                <h2 id="history-title">抽取记录</h2>
+                <p class="card-sub" id="history-count">还没有记录</p>
+              </div>
+            </div>
+            <button type="button" class="text-button" id="clear-history" disabled>清空记录</button>
+          </header>
+          <div class="history-list" id="history-list"></div>
+        </section>
+      </main>
+
+      <footer class="site-footer">
+        <span>命运转盘 · 增量原型 v1.0</span>
+        <span class="footer-dot" aria-hidden="true">✦</span>
+        <span>无需登录，数据只存在本机浏览器</span>
+        <span class="footer-dot" aria-hidden="true">✦</span>
+        <span>按空格键也能抽取</span>
+      </footer>
+    </div>
+
+    <!-- 批量导入 -->
+    <dialog class="modal" id="bulk-dialog" aria-labelledby="bulk-title">
+      <form class="modal-card" id="bulk-form">
+        <header class="modal-head">
+          <div class="card-title-group">
+            <span class="step-badge" aria-hidden="true">＋</span>
+            <div>
+              <h2 id="bulk-title">批量导入候选</h2>
+              <p class="card-sub">每行一个，也可以直接套用模板</p>
+            </div>
+          </div>
+          <button type="button" class="icon-button" id="bulk-close" aria-label="关闭批量导入">
+            <svg class="icon" aria-hidden="true"><use href="#icon-x"></use></svg>
+          </button>
+        </header>
+
+        <p class="modal-desc">
+          使用 <code>名称 | 权重</code> 调整权重；不写权重默认为 1。支持全角竖线、Tab、<code>-</code> 和
+          <code>1.</code> 这样的列表前缀。
+        </p>
+
+        <div class="preset-row">
+          <span class="preset-label">套用模板</span>
+          <button type="button" class="preset-chip" data-preset="food">今天吃什么</button>
+          <button type="button" class="preset-chip" data-preset="drink">今天喝什么</button>
+          <button type="button" class="preset-chip" data-preset="weekend">周末做什么</button>
+        </div>
+
+        <label class="field-label" for="bulk-text">候选列表</label>
+        <textarea
+          id="bulk-text"
+          class="bulk-text"
+          rows="9"
+          spellcheck="false"
+          placeholder="火锅 | 3&#10;烧烤&#10;日料 | 2"
+        ></textarea>
+        <p class="form-error" id="bulk-error" role="alert" hidden></p>
+
+        <fieldset class="mode-fieldset">
+          <legend>导入方式</legend>
+          <label class="radio-line">
+            <input type="radio" name="bulk-mode" value="append" checked />
+            <span>追加到现有候选（重名会自动跳过）</span>
+          </label>
+          <label class="radio-line">
+            <input type="radio" name="bulk-mode" value="replace" />
+            <span>替换全部候选</span>
+          </label>
+          <p class="replace-hint" id="bulk-replace-hint" hidden>
+            当前候选和本轮进度会被清空，抽取记录与设置会保留。
+          </p>
+        </fieldset>
+
+        <footer class="modal-actions">
+          <button type="button" class="button button-ghost" id="bulk-cancel">取消</button>
+          <button type="submit" class="button button-primary">导入候选</button>
+        </footer>
+      </form>
+    </dialog>
+
+    <!-- 玩法说明 -->
+    <dialog class="modal" id="help-dialog" aria-labelledby="help-title">
+      <div class="modal-card help-card">
+        <header class="modal-head">
+          <div class="card-title-group">
+            <span class="step-badge" aria-hidden="true">?</span>
+            <div>
+              <h2 id="help-title">怎么玩</h2>
+              <p class="card-sub">一分钟上手，然后尽情交给运气</p>
+            </div>
+          </div>
+          <button type="button" class="icon-button" id="help-close" aria-label="关闭玩法说明">
+            <svg class="icon" aria-hidden="true"><use href="#icon-x"></use></svg>
+          </button>
+        </header>
+
+        <div class="help-grid">
+          <section>
+            <h3>三步开始</h3>
+            <ol class="help-steps">
+              <li><b>准备候选：</b>直接添加，或者在「批量导入」里粘贴一份名单。</li>
+              <li><b>调整规则：</b>权重越大越容易抽中；「本轮不重复」让同一项不会连续出现。</li>
+              <li><b>转动转盘：</b>点击主按钮、中间的「抽」，或者直接按空格键。</li>
+            </ol>
+          </section>
+          <section>
+            <h3>小规则</h3>
+            <ul class="help-list">
+              <li>一次最多抽 5 个，同一次抽取内部不会重复。</li>
+              <li>不重复模式下，本轮全部抽完后再抽会自动开启新一轮。</li>
+              <li>「撤销上一抽」会恢复上一抽之前的轮次进度，并删除那条记录。</li>
+              <li>结果、候选和设置会自动保存在当前浏览器；换浏览器或清除站点数据后不会同步。</li>
+            </ul>
+          </section>
+        </div>
+
+        <div class="shortcut-bar">
+          <span><kbd>Space</kbd> 抽取</span>
+          <span><kbd>Esc</kbd> 关闭弹窗</span>
+          <span><kbd>Tab</kbd> 在控件间移动</span>
+        </div>
+
+        <footer class="modal-actions">
+          <button type="button" class="button button-dark" id="help-done">知道了，去转一下</button>
+        </footer>
+      </div>
+    </dialog>
+
+    <!-- 编辑候选 -->
+    <dialog class="modal" id="edit-dialog" aria-labelledby="edit-title">
+      <form class="modal-card modal-card-sm" id="edit-form">
+        <header class="modal-head">
+          <div class="card-title-group">
+            <span class="step-badge" aria-hidden="true">改</span>
+            <div>
+              <h2 id="edit-title">编辑候选</h2>
+              <p class="card-sub">改个名字，或者调整权重</p>
+            </div>
+          </div>
+          <button type="button" class="icon-button" id="edit-close" aria-label="关闭编辑">
+            <svg class="icon" aria-hidden="true"><use href="#icon-x"></use></svg>
+          </button>
+        </header>
+
+        <div class="edit-fields">
+          <label class="field-label" for="edit-label">候选名称</label>
+          <input
+            type="text"
+            class="add-name"
+            id="edit-label"
+            maxlength="24"
+            autocomplete="off"
+            enterkeyhint="done"
+          />
+          <label class="field-label" for="edit-weight">权重（1–99）</label>
+          <input
+            type="number"
+            class="add-name"
+            id="edit-weight"
+            min="1"
+            max="99"
+            step="1"
+            inputmode="numeric"
+          />
+        </div>
+        <p class="form-error" id="edit-error" role="alert" hidden></p>
+
+        <footer class="modal-actions">
+          <button type="button" class="button button-ghost" id="edit-cancel">取消</button>
+          <button type="submit" class="button button-primary">保存修改</button>
+        </footer>
+      </form>
+    </dialog>
+
+    <!-- 通用确认弹窗 -->
+    <dialog class="modal" id="confirm-dialog" aria-labelledby="confirm-title">
+      <form class="modal-card modal-card-sm" id="confirm-form">
+        <h2 id="confirm-title">确认操作</h2>
+        <p class="confirm-message" id="confirm-message"></p>
+        <footer class="modal-actions">
+          <button type="button" class="button button-ghost" id="confirm-cancel">取消</button>
+          <button type="submit" class="button button-danger" id="confirm-ok">确认</button>
+        </footer>
+      </form>
+    </dialog>
+
+    <div class="toast-region" id="toast-region" aria-live="polite" aria-atomic="true"></div>
+    <div class="confetti-layer" id="confetti-layer" aria-hidden="true"></div>
+
+    <noscript>
+      <div class="noscript-note">命运转盘需要启用 JavaScript 才能转动，请在浏览器设置中允许后刷新页面。</div>
+    </noscript>
+
+    <script type="module" src="src/main.js"></script>
+  </body>
+</html>
